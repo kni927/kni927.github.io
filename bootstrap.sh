@@ -32,7 +32,11 @@ if ! gh auth status --hostname github.com >/dev/null 2>&1; then
     print "==> Signing in to GitHub (a browser opens; enter the code it shows)..."
     gh auth login --hostname github.com --git-protocol https --web
 fi
-gh auth setup-git --hostname github.com
+# Only when Git does not use gh yet: setup-git rewrites ~/.gitconfig, which
+# dotfiles manages once it has been applied.
+if [[ "$(git config --global --get-all credential.https://github.com.helper 2>/dev/null || true)" != *"gh auth git-credential"* ]]; then
+    gh auth setup-git --hostname github.com
+fi
 
 if [[ -d $DEST/.git ]]; then
     print "==> Updating $DEST..."
